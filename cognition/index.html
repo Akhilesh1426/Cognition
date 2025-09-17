@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kisan Saathi - Farmer's Helper</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- AI model libs for on-device pest detection -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.16.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-seedling"></i>
+                    <span data-en="Kisan Saathi" data-pa="ਕਿਸਾਨ ਸਾਥੀ">Kisan Saathi</span>
+                </div>
+                <div class="language-toggle">
+                    <button id="langToggle" class="lang-btn">
+                        <i class="fas fa-language"></i>
+                        <span data-en="English" data-pa="ਅੰਗਰੇਜ਼ੀ">English</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+                <div class="welcome-card">
+                    <div class="welcome-icon">
+                        <i class="fas fa-tractor"></i>
+                    </div>
+                    <h1 data-en="Welcome to Kisan Saathi" data-pa="ਕਿਸਾਨ ਸਾਥੀ ਵਿੱਚ ਸਵਾਗਤ ਹੈ">
+                        Welcome to Kisan Saathi
+                    </h1>
+                    <p data-en="Your farming companion for better crops" data-pa="ਬਿਹਤਰ ਫਸਲਾਂ ਲਈ ਤੁਹਾਡਾ ਖੇਤੀ ਸਾਥੀ">
+                        Your farming companion for better crops
+                    </p>
+                </div>
+            </section>
+
+            <!-- Navigation Tabs -->
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-tab="crop-selection">
+                    <i class="fas fa-seedling"></i>
+                    <span data-en="Select Crop" data-pa="ਫਸਲ ਚੁਣੋ">Select Crop</span>
+                </button>
+                <button class="tab-btn" data-tab="soil-test">
+                    <i class="fas fa-flask"></i>
+                    <span data-en="Soil Test" data-pa="ਮਿੱਟੀ ਟੈਸਟ">Soil Test</span>
+                </button>
+                <button class="tab-btn" data-tab="reports">
+                    <i class="fas fa-chart-line"></i>
+                    <span data-en="Reports" data-pa="ਰਿਪੋਰਟਸ">Reports</span>
+                </button>
+                <button class="tab-btn" data-tab="pest-detection">
+                    <i class="fas fa-bug"></i>
+                    <span data-en="Pest Check" data-pa="ਕੀੜੇ ਚੈਕ">Pest Check</span>
+                </button>
+            </nav>
+
+            <!-- Crop Selection Tab -->
+            <section id="crop-selection" class="tab-content active">
+                <div class="section-header">
+                    <h2 data-en="What crop do you want to grow?" data-pa="ਤੁਸੀਂ ਕਿਹੜੀ ਫਸਲ ਉਗਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?">
+                        What crop do you want to grow?
+                    </h2>
+                </div>
+
+                <div class="crop-grid">
+                    <div class="crop-card" data-crop="rice">
+                        <div class="crop-icon">🌾</div>
+                        <h3 data-en="Rice" data-pa="ਚੌਲ">Rice</h3>
+                    </div>
+                    <div class="crop-card" data-crop="wheat">
+                        <div class="crop-icon">🌾</div>
+                        <h3 data-en="Wheat" data-pa="ਕਣਕ">Wheat</h3>
+                    </div>
+                    <div class="crop-card" data-crop="corn">
+                        <div class="crop-icon">🌽</div>
+                        <h3 data-en="Corn" data-pa="ਮੱਕੀ">Corn</h3>
+                    </div>
+                    <div class="crop-card" data-crop="cotton">
+                        <div class="crop-icon">☁️</div>
+                        <h3 data-en="Cotton" data-pa="ਕਪਾਹ">Cotton</h3>
+                    </div>
+                    <div class="crop-card" data-crop="sugarcane">
+                        <div class="crop-icon">🎋</div>
+                        <h3 data-en="Sugarcane" data-pa="ਗੰਨਾ">Sugarcane</h3>
+                    </div>
+                    <div class="crop-card" data-crop="potato">
+                        <div class="crop-icon">🥔</div>
+                        <h3 data-en="Potato" data-pa="ਆਲੂ">Potato</h3>
+                    </div>
+                </div>
+
+                <div class="location-section">
+                    <h3 data-en="Enter your location" data-pa="ਆਪਣਾ ਸਥਾਨ ਦਰਜ ਕਰੋ">
+                        Enter your location
+                    </h3>
+                    <div class="location-input">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <input type="text" id="locationInput" placeholder="Enter your village/city" data-en-placeholder="Enter your village/city" data-pa-placeholder="ਆਪਣਾ ਪਿੰਡ/ਸ਼ਹਿਰ ਦਰਜ ਕਰੋ">
+                        <button class="location-btn" onclick="getCurrentLocation()">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="next-btn" onclick="showTab('soil-test')">
+                    <span data-en="Next: Book Soil Test" data-pa="ਅਗਲਾ: ਮਿੱਟੀ ਟੈਸਟ ਬੁਕ ਕਰੋ">Next: Book Soil Test</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </section>
+
+            <!-- Soil Test Tab -->
+            <section id="soil-test" class="tab-content">
+                <div class="section-header">
+                    <h2 data-en="Book Your Soil Test" data-pa="ਆਪਣਾ ਮਿੱਟੀ ਟੈਸਟ ਬੁਕ ਕਰੋ">
+                        Book Your Soil Test
+                    </h2>
+                </div>
+
+                <div class="booking-steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h3 data-en="Select Date" data-pa="ਤਾਰੀਖ ਚੁਣੋ">Select Date</h3>
+                        <input type="date" id="testDate" class="date-input">
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h3 data-en="Choose Time Slot" data-pa="ਸਮਾਂ ਸਲਾਟ ਚੁਣੋ">Choose Time Slot</h3>
+                        <div class="time-slots">
+                            <button class="time-slot" data-time="09:00">9:00 AM</button>
+                            <button class="time-slot" data-time="11:00">11:00 AM</button>
+                            <button class="time-slot" data-time="14:00">2:00 PM</button>
+                            <button class="time-slot" data-time="16:00">4:00 PM</button>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h3 data-en="Contact Details" data-pa="ਸੰਪਰਕ ਵੇਰਵੇ">Contact Details</h3>
+                        <div class="contact-form">
+                            <input type="text" placeholder="Your Name" data-en-placeholder="Your Name" data-pa-placeholder="ਤੁਹਾਡਾ ਨਾਮ">
+                            <input type="tel" placeholder="Phone Number" data-en-placeholder="Phone Number" data-pa-placeholder="ਫੋਨ ਨੰਬਰ">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="book-btn">
+                    <span data-en="Book Soil Test" data-pa="ਮਿੱਟੀ ਟੈਸਟ ਬੁਕ ਕਰੋ">Book Soil Test</span>
+                    <i class="fas fa-calendar-check"></i>
+                </button>
+            </section>
+
+            <!-- Reports Tab -->
+            <section id="reports" class="tab-content">
+                <div class="section-header">
+                    <h2 data-en="Your Soil Reports" data-pa="ਤੁਹਾਡੀਆਂ ਮਿੱਟੀ ਰਿਪੋਰਟਸ">
+                        Your Soil Reports
+                    </h2>
+                </div>
+
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <div class="report-header">
+                            <div class="report-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="report-info">
+                                <h3 data-en="Soil Test Report" data-pa="ਮਿੱਟੀ ਟੈਸਟ ਰਿਪੋਰਟ">Soil Test Report</h3>
+                                <p data-en="Date: 15 Jan 2024" data-pa="ਤਾਰੀਖ: 15 ਜਨਵਰੀ 2024">Date: 15 Jan 2024</p>
+                            </div>
+                        </div>
+                        <div class="report-status good">
+                            <i class="fas fa-check-circle"></i>
+                            <span data-en="Good Soil Quality" data-pa="ਚੰਗੀ ਮਿੱਟੀ ਦੀ ਕੁਆਲਟੀ">Good Soil Quality</span>
+                        </div>
+                        <div class="report-actions">
+                            <button class="view-btn">
+                                <i class="fas fa-eye"></i>
+                                <span data-en="View Report" data-pa="ਰਿਪੋਰਟ ਦੇਖੋ">View Report</span>
+                            </button>
+                            <button class="call-btn" onclick="callExpert()">
+                                <i class="fas fa-phone"></i>
+                                <span data-en="Call Expert" data-pa="ਵਿਸ਼ੇਸ਼ਜ ਨੂੰ ਕਾਲ ਕਰੋ">Call Expert</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <div class="report-header">
+                            <div class="report-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="report-info">
+                                <h3 data-en="Soil Test Report" data-pa="ਮਿੱਟੀ ਟੈਸਟ ਰਿਪੋਰਟ">Soil Test Report</h3>
+                                <p data-en="Date: 10 Dec 2023" data-pa="ਤਾਰੀਖ: 10 ਦਸੰਬਰ 2023">Date: 10 Dec 2023</p>
+                            </div>
+                        </div>
+                        <div class="report-status warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span data-en="Needs Attention" data-pa="ਧਿਆਨ ਦੀ ਲੋੜ">Needs Attention</span>
+                        </div>
+                        <div class="report-actions">
+                            <button class="view-btn">
+                                <i class="fas fa-eye"></i>
+                                <span data-en="View Report" data-pa="ਰਿਪੋਰਟ ਦੇਖੋ">View Report</span>
+                            </button>
+                            <button class="call-btn" onclick="callExpert()">
+                                <i class="fas fa-phone"></i>
+                                <span data-en="Call Expert" data-pa="ਵਿਸ਼ੇਸ਼ਜ ਨੂੰ ਕਾਲ ਕਰੋ">Call Expert</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pest Detection Tab -->
+            <section id="pest-detection" class="tab-content">
+                <div class="section-header">
+                    <h2 data-en="Check Your Crop for Pests" data-pa="ਆਪਣੀ ਫਸਲ ਵਿੱਚ ਕੀੜਿਆਂ ਦੀ ਜਾਂਚ ਕਰੋ">
+                        Check Your Crop for Pests
+                    </h2>
+                </div>
+
+                <div class="pest-detection-area">
+                    <div class="upload-section">
+                        <div class="upload-box" id="uploadBox">
+                            <i class="fas fa-camera"></i>
+                            <h3 data-en="Take Photo of Your Crop" data-pa="ਆਪਣੀ ਫਸਲ ਦੀ ਫੋਟੋ ਲਓ">Take Photo of Your Crop</h3>
+                            <p data-en="Click to upload or take a photo" data-pa="ਅਪਲੋਡ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ ਜਾਂ ਫੋਟੋ ਲਓ">Click to upload or take a photo</p>
+                            <input type="file" id="cropImage" accept="image/*" capture="environment" style="display: none;">
+                        </div>
+                    </div>
+
+                    <div class="detection-result" id="detectionResult" style="display: none;">
+                        <div class="result-header">
+                            <h3 data-en="Detection Result" data-pa="ਖੋਜ ਨਤੀਜਾ">Detection Result</h3>
+                        </div>
+                        <div class="pest-info">
+                            <div class="pest-icon">🐛</div>
+                            <div class="pest-details">
+                                <h4 data-en="Aphids Detected" data-pa="ਐਫਿਡਸ ਦਾ ਪਤਾ ਲੱਗਾ">Aphids Detected</h4>
+                                <p data-en="Confidence: 85%" data-pa="ਭਰੋਸਾ: 85%">Confidence: 85%</p>
+                            </div>
+                        </div>
+                        <div class="treatment-suggestions">
+                            <h4 data-en="Treatment Suggestions" data-pa="ਇਲਾਜ ਦੇ ਸੁਝਾਅ">Treatment Suggestions</h4>
+                            <ul>
+                                <li data-en="Use neem oil spray" data-pa="ਨੀਮ ਦੇ ਤੇਲ ਦਾ ਸਪਰੇਅ ਵਰਤੋਂ">Use neem oil spray</li>
+                                <li data-en="Remove affected leaves" data-pa="ਪ੍ਰਭਾਵਿਤ ਪੱਤੇ ਹਟਾਓ">Remove affected leaves</li>
+                                <li data-en="Increase plant spacing" data-pa="ਪੌਦਿਆਂ ਵਿਚਕਾਰ ਦੂਰੀ ਵਧਾਓ">Increase plant spacing</li>
+                            </ul>
+                        </div>
+                        <button class="call-expert-btn" onclick="callExpert()">
+                            <i class="fas fa-phone"></i>
+                            <span data-en="Call Expert for Help" data-pa="ਮਦਦ ਲਈ ਵਿਸ਼ੇਸ਼ਜ ਨੂੰ ਕਾਲ ਕਰੋ">Call Expert for Help</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Expert Call Modal -->
+    <div id="expertModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-en="Call Agricultural Expert" data-pa="ਖੇਤੀ ਵਿਸ਼ੇਸ਼ਜ ਨੂੰ ਕਾਲ ਕਰੋ">Call Agricultural Expert</h3>
+                <button class="close-btn" onclick="closeExpertModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="expert-info">
+                    <div class="expert-avatar">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="expert-details">
+                        <h4 data-en="Dr. Rajinder Singh" data-pa="ਡਾ. ਰਾਜਿੰਦਰ ਸਿੰਘ">Dr. Rajinder Singh</h4>
+                        <p data-en="Agricultural Specialist" data-pa="ਖੇਤੀ ਵਿਸ਼ੇਸ਼ਜ">Agricultural Specialist</p>
+                        <p data-en="Experience: 15 years" data-pa="ਅਨੁਭਵ: 15 ਸਾਲ">Experience: 15 years</p>
+                    </div>
+                </div>
+                <div class="call-actions">
+                    <button class="call-btn-primary" onclick="makeCall()">
+                        <i class="fas fa-phone"></i>
+                        <span data-en="Call Now" data-pa="ਹੁਣੇ ਕਾਲ ਕਰੋ">Call Now</span>
+                    </button>
+                    <button class="whatsapp-btn" onclick="openWhatsApp()">
+                        <i class="fab fa-whatsapp"></i>
+                        <span data-en="WhatsApp" data-pa="ਵ੍ਹਾਟਸਐਪ">WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
